@@ -36,7 +36,7 @@ unset locale_config
 
 export PATH=$PATH:/sbin
 export XDG_SESSION_TYPE=wayland
-export XDG_SESSION_DESKTOP=Deepin
+export XDG_SESSION_DESKTOP=GXDE
 export DDE_CURRENT_COMPOSITOR=GXWM
 export KYWC_USE_LAYOUT_MANAGER=1  # 设置环境变量这个才会使用配置文件里的分辨率
 

@@ -1,3 +1,11 @@
+gxde-wlcom (2.3.9-gxde3) lizhi; urgency=medium
+
+  * startgxde_wlcom 的 XDG_SESSION_DESKTOP 改为 GXDE（原 Deepin），
+    与 startflakewm / XDG_CURRENT_DESKTOP=GXDE 保持一致
+  * Arch PKGBUILD pkgrel 2
+
+ -- shenmo <shenmo@spark-app.store>  Sun, 29 Nov 2026 13:10:00 +0800
+
 gxde-wlcom (2.3.9-gxde2) lizhi; urgency=medium
 
   * 修复首次开机后第一次拖拽崩溃：光标还没进入任何 surface 时
