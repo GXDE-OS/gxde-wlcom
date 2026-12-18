@@ -164,6 +164,7 @@ void present_windows_portal_end(void);
 bool present_windows_portal_active(void);
 bool present_windows_portal_in_area(int x, int y);
 void present_windows_portal_set_reserved(int x, int y, int w, int h);
+void present_windows_portal_move_to(struct output *output);
 struct view *present_windows_portal_view_at(double lx, double ly, double *sx, double *sy);
 size_t present_windows_portal_item_count(void);
 struct view *present_windows_portal_item(size_t index, struct kywc_box *box);
