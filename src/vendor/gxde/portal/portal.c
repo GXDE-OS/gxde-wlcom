@@ -76,6 +76,7 @@ static bool portal_grab_motion(struct seat_pointer_grab *grab, uint32_t time, do
     /* cursor_feed_motion() returns early for grabbed motion, keep the drag
      * icon following the cursor ourselves. */
     selection_handle_cursor_move(p->seat, (int)lx, (int)ly);
+    present_windows_portal_move_to(input_current_output(p->seat));
 
     double sx = 0.0;
     double sy = 0.0;
