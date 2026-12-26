@@ -1,3 +1,9 @@
+gxde-wlcom (2.3.9-gxde4) UNRELEASED; urgency=medium
+
+  * fix: 修复纯pipewire环境下无法调节音量的问题
+
+ -- gfdgd_xi <3025613752@qq.com>  Sat, 26 Dec 2026 09:56:39 +0800
+
 gxde-wlcom (2.3.9-gxde3) lizhi; urgency=medium
 
   * startgxde_wlcom 的 XDG_SESSION_DESKTOP 改为 GXDE（原 Deepin），
