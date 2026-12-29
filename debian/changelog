@@ -1,8 +1,9 @@
-gxde-wlcom (2.3.9-gxde4) UNRELEASED; urgency=medium
+gxde-wlcom (2.3.9-gxde5) UNRELEASED; urgency=medium
 
   * fix: 修复纯pipewire环境下无法调节音量的问题
+  * chore(config): 亮度控制检测Deepin相关DBus是否存在 有则直接使用startgxde 没有就用brightnessctl
 
- -- gfdgd_xi <3025613752@qq.com>  Sat, 26 Dec 2026 09:56:39 +0800
+ -- gfdgd_xi <3025613752@qq.com>  Tue, 29 Dec 2026 19:44:15 +0800
 
 gxde-wlcom (2.3.9-gxde3) lizhi; urgency=medium
 
