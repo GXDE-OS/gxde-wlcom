@@ -148,13 +148,13 @@
             "XF86MonBrightnessUp": {
                 "enable": true,
                 "actiontype": "command",
-                "command": "brightnessctl set +5%",
+                "command": "bash -c \"if dbus-send --session --print-reply --dest=org.freedesktop.DBus /org/freedesktop/DBus org.freedesktop.DBus.GetNameOwner string:com.deepin.daemon.Display >/dev/null 2>&1; then dbus-send --session --dest=com.deepin.daemon.Display --type=method_call /com/deepin/daemon/Display com.deepin.daemon.Display.ChangeBrightness boolean:true ; dbus-send --session --dest=com.deepin.dde.osd --type=method_call / com.deepin.dde.osd.ShowOSD string:'BrightnessUp' ; else brightnessctl set +5% ; fi\"",
                 "desc": "brightness up"
             },
             "XF86MonBrightnessDown": {
                 "enable": true,
                 "actiontype": "command",
-                "command": "brightnessctl set 5%-",
+                "command": "bash -c \"if dbus-send --session --print-reply --dest=org.freedesktop.DBus /org/freedesktop/DBus org.freedesktop.DBus.GetNameOwner string:com.deepin.daemon.Display >/dev/null 2>&1; then dbus-send --session --dest=com.deepin.daemon.Display --type=method_call /com/deepin/daemon/Display com.deepin.daemon.Display.ChangeBrightness boolean:false ; dbus-send --session --dest=com.deepin.dde.osd --type=method_call / com.deepin.dde.osd.ShowOSD string:'BrightnessDown' ; else brightnessctl set 5%- ; fi\"",
                 "desc": "brightness down"
             },
             "Ctrl+Alt+t:no": {
