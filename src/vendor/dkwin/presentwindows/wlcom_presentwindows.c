@@ -558,6 +558,19 @@ static bool layout_blocked(const struct pv_box *cand, size_t self, const struct 
 static void present_layout(struct pv_box *targets, size_t n, const struct kywc_box *area,
                            const struct kywc_box *full)
 {
+    /* Unlike an ordinary overview, a lone portal tile is a drop destination.
+     * Center it in the usable area, not at the application's desktop position. */
+    if (pv->portal && n == 1) {
+        struct pv_box *tile = &targets[0];
+        double scale = fmin(1.0, fmin(fmax(1, area->width - LAYOUT_MARGIN) / tile->w,
+                                      fmax(1, area->height - LAYOUT_MARGIN) / tile->h));
+        tile->w *= scale;
+        tile->h *= scale;
+        tile->x = area->x + (area->width - tile->w) / 2;
+        tile->y = area->y + (area->height - tile->h) / 2;
+        return;
+    }
+
     struct pv_box *orig = calloc(n, sizeof(*orig));
     if (!orig) {
         return;
@@ -1009,7 +1022,8 @@ static bool create_items(struct view *exclude)
         add_restore_entry(entries[i].view);
     }
     struct kywc_box area = pv->area;
-    if (pv->portal && portal_reserved.width > 0) {
+    if (pv->portal && portal_reserved.width > 0 &&
+        kywc_box_contains_point(&pv->output->geometry, portal_reserved.x, portal_reserved.y)) {
         /* keep the portal panel column free so its thumbnails stay usable */
         const struct kywc_box *g = &pv->output->geometry;
         int px = portal_reserved.x - g->x;
@@ -1167,14 +1181,8 @@ static void update_filter_frame(void)
     wlr_buffer_drop(buffer);
 }
 
-static bool show_present(void)
+static void position_present(void)
 {
-    struct seat *seat = input_manager_get_default_seat();
-    pv->output = input_current_output(seat);
-    if (!pv->output) {
-        return false;
-    }
-
     struct kywc_box *geometry = &pv->output->geometry;
     struct kywc_box *usable = &pv->output->usable_area;
     pv->area = (struct kywc_box){
@@ -1225,6 +1233,17 @@ static bool show_present(void)
     } else {
         ky_scene_node_set_enabled(&pv->panel_dim->node, false);
     }
+}
+
+static bool show_present(void)
+{
+    struct seat *seat = input_manager_get_default_seat();
+    pv->output = input_current_output(seat);
+    if (!pv->output) {
+        return false;
+    }
+
+    position_present();
 
     if (!create_items(NULL)) {
         destroy_contents(true);
@@ -1578,6 +1597,37 @@ static void apply_item_visuals(struct present_item *item)
                                offset_x + (int)lround(zoomed_w) - CLOSE_BUTTON_SIZE -
                                    CLOSE_BUTTON_INSET,
                                offset_y + CLOSE_BUTTON_INSET);
+}
+
+void present_windows_portal_move_to(struct output *output)
+{
+    if (!present_windows_portal_active() || !output || output == pv->output) {
+        return;
+    }
+
+    /* Switch only the visuals. The same seat grab and drag still own focus. */
+    destroy_contents(true);
+    output_schedule_frame(pv->output->wlr_output);
+    wl_list_remove(&pv->output_destroy.link);
+    pv->output = output;
+    wl_signal_add(&output->base.events.destroy, &pv->output_destroy);
+    position_present();
+
+    /* Crossing an empty output must clear the old hit without ending the drag. */
+    bool visible = create_items(NULL);
+    if (!visible) {
+        destroy_contents(true);
+    }
+    ky_scene_node_set_enabled(&pv->tree->node, visible);
+    for (size_t i = 0; i < pv->item_count; i++) {
+        struct present_item *item = &pv->items[i];
+        /* Publish and hit-test the destination layout on this very motion,
+         * never the real window positions or an in-flight opening frame. */
+        item->from = item->current = item->target;
+        item->highlight = 0.0;
+        apply_item_visuals(item);
+    }
+    output_schedule_frame(output->wlr_output);
 }
 
 static void update_hover(void);
